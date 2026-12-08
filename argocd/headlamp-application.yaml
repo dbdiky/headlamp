@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: headlamp
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://kubernetes-sigs.github.io/headlamp/
+    chart: headlamp
+    targetRevision: "*"            # pin once working: helm search repo headlamp/headlamp
+    helm:
+      releaseName: headlamp        # service will be named "headlamp"
+      valuesObject:
+        service:
+          type: LoadBalancer
+          port: 80
+          annotations:
+            metallb.io/loadBalancerIPs: "192.168.86.249"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

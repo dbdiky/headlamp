@@ -1,0 +1,13 @@
+# Expose n8n on a LoadBalancer IP over plain HTTP (no ingress/TLS)
+service:
+  type: LoadBalancer
+  port: 80
+  main:
+    annotations:
+      metallb.io/loadBalancerIPs: "192.168.86.249"
+
+# Replace 192.168.86.10 with the EXTERNAL-IP from: kubectl -n headlamp get svc
+editor:
+  url: "http://192.168.86.249:80"
+webhook:
+  url: "http://192.168.86.249:80"
